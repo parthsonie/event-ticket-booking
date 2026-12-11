@@ -1,0 +1,88 @@
+# REQUIREMENTS.md — Traceable checklist from the assessment PDF
+
+Source: *TDD Kata: Event Ticket Booking System* (Incubyte). Tick a box only when the feature **and its test** exist.
+
+## A. Backend API
+
+**Stack:** Node.js/TypeScript (Express) ✔ chosen · real database (no in-memory) · JWT auth.
+
+| # | Requirement | Done | Test file |
+|---|---|---|---|
+| A1 | `POST /api/auth/register` | ☐ | |
+| A2 | `POST /api/auth/login` (returns JWT) | ☐ | |
+| A3 | `POST /api/events` (admin) | ☐ | |
+| A4 | `GET /api/events` (upcoming events) | ☐ | |
+| A5 | `GET /api/events/search` (name, venue, category, date range, price range) | ☐ | |
+| A6 | `PUT /api/events/:id` (admin) | ☐ | |
+| A7 | `DELETE /api/events/:id` (admin) | ☐ | |
+| A8 | `POST /api/events/:id/book` body `{ "tickets": n }` | ☐ | |
+| A9 | `POST /api/events/:id/add-seats` body `{ "seats": n }` (admin) | ☐ | |
+| A10 | `GET /api/bookings/me` | ☐ | |
+| A11 | `POST /api/bookings/:id/cancel` (owner only) | ☐ | |
+| A12 | Event fields: unique ID, event code, name, venue, category (concert/conference/sports/theatre…), date+time, ticket price, seats available | ☐ | |
+| A13 | Protected routes require a valid token | ☐ | |
+
+## B. Business rules
+
+| # | Rule | Done | Test |
+|---|---|---|---|
+| B1 | Event code unique — create AND update rejected with a clear error | ☐ | |
+| B2 | Tickets = whole number ≥ 1 and ≤ seats available; invalid → clear error, seats unchanged | ☐ | |
+| B3 | Past / already-started events cannot be booked | ☐ | |
+| B4 | Booking stores: user, event, tickets, total price (price at booking × tickets), booking date-time, status (confirmed/cancelled) | ☐ | |
+| B5 | Only the booking owner can cancel | ☐ | |
+| B6 | Cancel only before event starts | ☐ | |
+| B7 | Cancel marks cancelled and returns tickets to seats | ☐ | |
+| B8 | A booking cannot be cancelled twice | ☐ | |
+| B9 | Add-seats increases seats available (admin only) | ☐ | |
+
+## C. Frontend (HTML5, CSS3, Tailwind, React — SPA)
+
+| # | Requirement | Done |
+|---|---|---|
+| C1 | Registration form | ☐ |
+| C2 | Login form | ☐ |
+| C3 | Dashboard/home listing upcoming events | ☐ |
+| C4 | Search and filter events | ☐ |
+| C5 | "Book" button per event with ticket-count chooser | ☐ |
+| C6 | Book button disabled when sold out or already started | ☐ |
+| C7 | "My Bookings" page | ☐ |
+| C8 | "Cancel" button only on cancellable bookings | ☐ |
+| C9 | Admin UI: add, update, delete events | ☐ |
+| C10 | Admin UI: add seats | ☐ |
+| C11 | Visually appealing, responsive, great UX (follow `DESIGN.md`) | ☐ |
+
+## D. Process
+
+| # | Requirement | Done |
+|---|---|---|
+| D1 | Tests written before code; visible Red-Green-Refactor in commits | ☐ |
+| D2 | High, meaningful test coverage | ☐ |
+| D3 | Clean code, SOLID, meaningful comments and names | ☐ |
+| D4 | Frequent, descriptive commits | ☐ |
+| D5 | Co-author trailer on every AI-assisted commit | ☐ |
+| D6 | Fresh repo; first commit dated after receiving the assessment; nothing reused from earlier Incubyte katas | ☐ |
+| D7 | No code copied from other repos or developers | ☐ |
+
+## E. Deliverables
+
+| # | Item | Done |
+|---|---|---|
+| E1 | Public GitHub repo link OR git bundle (`git bundle create <full-name>.bundle --all`, then `git bundle verify`) | ☐ |
+| E2 | README: project explanation | ☐ |
+| E3 | README: setup/run instructions for backend and frontend | ☐ |
+| E4 | README: screenshots of the final app | ☐ |
+| E5 | README: **"My AI Usage"** section (tools, how used, reflection) | ☐ |
+| E6 | README: test report with suite results | ☐ |
+| E7 | `prompts/` folder at repo root with **every** AI session, raw and unedited (or public share links); credentials/personal info/local paths may be redacted | ☐ |
+| E8 | (Optional) Deployed live link | ☐ |
+
+## F. Decisions to record (ask the developer, then write the answer here)
+
+- Language → JavaScript (Node.js + Express backend, React + Vite frontend) instead of TypeScript, for junior-friendly readability
+- Delete event that has bookings → block with 409 Conflict
+- How the first admin is created → seed script from env vars
+- Database → MySQL 8.4 via Prisma (PDF allows any real DB; in-memory not allowed)
+- Currency symbol/format → ₹, stored as integer paise
+- Can a user book the same event multiple times? → yes
+- Is "upcoming" = `startsAt > now`? → yes

@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Commit-message checker for the Event Ticket Booking kata.
+# Enable once with:  git config core.hooksPath .githooks
+# - BLOCKS commits whose first line is not "type(scope): subject".
+# - WARNS (does not block) when the AI co-author trailer is missing.
+
+msg_file="$1"
+first_line=$(head -n 1 "$msg_file")
+
+# Let merge/revert messages through.
+case "$first_line" in
+  Merge*|Revert*) exit 0 ;;
+esac
+
+pattern='^(test|feat|fix|refactor|docs|chore|style|build|ci)(\([a-z0-9-]+\))?: [a-z0-9].{0,58}[^.]$'
+
+if ! echo "$first_line" | grep -Eq "$pattern"; then
+  echo ""
+  echo "  COMMIT REJECTED: first line must look like   type(scope): subject"
+  echo "     types: test feat fix refactor docs chore style build ci"
+  echo "     subject: lowercase start, <= 60 chars, no full stop at the end"
+  echo "     example: test(events): reject duplicate event code on create"
+  echo "     yours  : $first_line"
+  echo ""
+  exit 1
+fi
+
+if ! grep -qi '^Co-authored-by: .* <.*>' "$msg_file"; then
+  echo ""
+  echo "  Reminder: no 'Co-authored-by:' trailer found."
+  echo "     If AI helped with this commit you MUST add it (assessment rule):"
+  echo "     Co-authored-by: Claude <noreply@anthropic.com>"
+  echo ""
+fi
+exit 0

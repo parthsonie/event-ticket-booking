@@ -1,0 +1,9 @@
+# <type>: <short summary, imperative, max ~60 chars>
+# types: test (RED) | feat (GREEN) | refactor | fix | docs | chore | style
+#
+# Why / what changed (wrap at ~72 chars):
+#
+# How AI helped (be specific) and what I did by hand:
+#
+#
+Co-authored-by: Claude <noreply@anthropic.com>
