@@ -22,7 +22,7 @@ const addSeatsSchema = z.object({
  * Mounts protected /api/events routes.
  * Note: `/search` is registered before `/:id` so "search" is never parsed as an id.
  */
-export function createEventRouter(eventController, authenticate, requireAdmin) {
+export function createEventRouter(eventController, authenticate, requireAdmin, bookingController) {
   const router = Router();
 
   router.use(authenticate);
@@ -34,6 +34,10 @@ export function createEventRouter(eventController, authenticate, requireAdmin) {
   router.put("/:id", requireAdmin, validateBody(updateEventSchema), eventController.update);
   router.delete("/:id", requireAdmin, eventController.remove);
   router.post("/:id/add-seats", requireAdmin, validateBody(addSeatsSchema), eventController.addSeats);
+
+  if (bookingController) {
+    router.post("/:id/book", bookingController.book);
+  }
 
   return router;
 }

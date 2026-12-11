@@ -15,10 +15,10 @@ Source: *TDD Kata: Event Ticket Booking System* (Incubyte). Tick a box only when
 | A5 | `GET /api/events/search` (name, venue, category, date range, price range) | ☑ | `unit/eventService.test.js`, `integration/events.integration.test.js` |
 | A6 | `PUT /api/events/:id` (admin) | ☑ | `unit/eventService.test.js`, `integration/events.integration.test.js` |
 | A7 | `DELETE /api/events/:id` (admin) | ☑ | `unit/eventService.test.js`, `integration/events.integration.test.js` |
-| A8 | `POST /api/events/:id/book` body `{ "tickets": n }` | ☐ | |
+| A8 | `POST /api/events/:id/book` body `{ "tickets": n }` | ☑ | `unit/bookingService.test.js`, `integration/bookings.integration.test.js` |
 | A9 | `POST /api/events/:id/add-seats` body `{ "seats": n }` (admin) | ☑ | `unit/eventService.test.js`, `integration/events.integration.test.js` |
-| A10 | `GET /api/bookings/me` | ☐ | |
-| A11 | `POST /api/bookings/:id/cancel` (owner only) | ☐ | |
+| A10 | `GET /api/bookings/me` | ☑ | `unit/bookingService.test.js`, `integration/bookings.integration.test.js` |
+| A11 | `POST /api/bookings/:id/cancel` (owner only) | ☑ | `unit/bookingService.test.js`, `integration/bookings.integration.test.js` |
 | A12 | Event fields: unique ID, event code, name, venue, category (concert/conference/sports/theatre…), date+time, ticket price, seats available | ☑ | `prisma/schema.prisma`, `integration/events.integration.test.js` |
 | A13 | Protected routes require a valid token | ☑ | `unit/authMiddleware.test.js`, `integration/events.integration.test.js` |
 
@@ -27,13 +27,13 @@ Source: *TDD Kata: Event Ticket Booking System* (Incubyte). Tick a box only when
 | # | Rule | Done | Test |
 |---|---|---|---|
 | B1 | Event code unique — create AND update rejected with a clear error | ☑ | `unit/eventService.test.js`, `integration/events.integration.test.js` |
-| B2 | Tickets = whole number ≥ 1 and ≤ seats available; invalid → clear error, seats unchanged | ☐ | |
-| B3 | Past / already-started events cannot be booked | ☐ | |
-| B4 | Booking stores: user, event, tickets, total price (price at booking × tickets), booking date-time, status (confirmed/cancelled) | ☐ | |
-| B5 | Only the booking owner can cancel | ☐ | |
-| B6 | Cancel only before event starts | ☐ | |
-| B7 | Cancel marks cancelled and returns tickets to seats | ☐ | |
-| B8 | A booking cannot be cancelled twice | ☐ | |
+| B2 | Tickets = whole number ≥ 1 and ≤ seats available; invalid → clear error, seats unchanged | ☑ | `unit/bookingService.test.js`, `integration/bookings.integration.test.js` |
+| B3 | Past / already-started events cannot be booked | ☑ | `unit/bookingService.test.js`, `integration/bookings.integration.test.js` |
+| B4 | Booking stores: user, event, tickets, total price (price at booking × tickets), booking date-time, status (confirmed/cancelled) | ☑ | `unit/bookingService.test.js`, `integration/bookings.integration.test.js` |
+| B5 | Only the booking owner can cancel | ☑ | `unit/bookingService.test.js`, `integration/bookings.integration.test.js` |
+| B6 | Cancel only before event starts | ☑ | `unit/bookingService.test.js` |
+| B7 | Cancel marks cancelled and returns tickets to seats | ☑ | `unit/bookingService.test.js`, `integration/bookings.integration.test.js` |
+| B8 | A booking cannot be cancelled twice | ☑ | `unit/bookingService.test.js`, `integration/bookings.integration.test.js` |
 | B9 | Add-seats increases seats available (admin only) | ☑ | `unit/eventService.test.js`, `integration/events.integration.test.js` |
 
 ## C. Frontend (HTML5, CSS3, Tailwind, React — SPA)
