@@ -1,5 +1,6 @@
 import bcrypt from "bcrypt";
-import { ConflictError } from "../errors/AppError.js";
+import jwt from "jsonwebtoken";
+import { ConflictError, UnauthorizedError } from "../errors/AppError.js";
 
 const BCRYPT_ROUNDS = 10;
 
@@ -48,5 +49,34 @@ export class AuthService {
     });
 
     return toSafeUser(createdUser);
+  }
+
+  /**
+   * Verifies user credentials and returns a signed JWT + safe user profile.
+   * Throws UnauthorizedError (401) with a generic message on any mismatch.
+   */
+  async login({ email, password }) {
+    const normalizedEmail = email.trim().toLowerCase();
+    const user = await this.userRepository.findByEmail(normalizedEmail);
+
+    if (!user) {
+      throw new UnauthorizedError("Invalid email or password.");
+    }
+
+    const passwordMatches = await bcrypt.compare(password, user.passwordHash);
+    if (!passwordMatches) {
+      throw new UnauthorizedError("Invalid email or password.");
+    }
+
+    const token = jwt.sign(
+      { userId: user.id, role: user.role },
+      this.tokenConfig.jwtSecret,
+      { expiresIn: this.tokenConfig.jwtExpiresIn }
+    );
+
+    return {
+      token,
+      user: toSafeUser(user),
+    };
   }
 }
