@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --grad-aurora:
+    radial-gradient(60rem 38rem at 12% 0%, rgba(35, 64, 255, 0.55), transparent 60%),
+    radial-gradient(48rem 34rem at 88% 8%, rgba(255, 124, 203, 0.55), transparent 58%),
+    radial-gradient(44rem 30rem at 55% 105%, rgba(255, 91, 31, 0.6), transparent 60%),
+    radial-gradient(30rem 24rem at 0% 100%, rgba(187, 168, 255, 0.45), transparent 60%);
+  --grad-spark: linear-gradient(135deg, #ff5b1f 0%, #ffc93c 100%);
+  --grad-ribbon: linear-gradient(90deg, #2340ff, #bba8ff 35%, #ff7ccb 65%, #ffc93c);
+  --shadow-sticker: 6px 6px 0 0 #100e1b;
+  --shadow-sticker-hover: 10px 10px 0 0 #100e1b;
+}
