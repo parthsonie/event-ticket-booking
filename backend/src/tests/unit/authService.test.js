@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
+import jwt from "jsonwebtoken";
 import { AuthService } from "../../services/authService.js";
-import { ConflictError } from "../../errors/AppError.js";
+import { ConflictError, UnauthorizedError } from "../../errors/AppError.js";
 
 /**
  * Simple in-memory fake UserRepository for unit testing AuthService
@@ -80,5 +81,62 @@ describe("AuthService - register", () => {
         password: "Password456!",
       })
     ).rejects.toThrow(ConflictError);
+  });
+});
+
+describe("AuthService - login", () => {
+  let userRepository;
+  let authService;
+
+  beforeEach(async () => {
+    userRepository = createFakeUserRepository();
+    authService = new AuthService(userRepository, {
+      jwtSecret: "test-secret",
+      jwtExpiresIn: "1d",
+    });
+
+    await authService.register({
+      name: "Aarav Sharma",
+      email: "aarav@example.com",
+      password: "Password123!",
+    });
+  });
+
+  it("returns a signed JWT and safe user when credentials are valid", async () => {
+    // Arrange
+    const credentials = {
+      email: "aarav@example.com",
+      password: "Password123!",
+    };
+
+    // Act
+    const result = await authService.login(credentials);
+
+    // Assert
+    expect(result.token).toBeTypeOf("string");
+    expect(result.user.email).toBe("aarav@example.com");
+    expect(result.user.passwordHash).toBeUndefined();
+
+    const payload = jwt.verify(result.token, "test-secret");
+    expect(payload.userId).toBe(result.user.id);
+    expect(payload.role).toBe("USER");
+  });
+
+  it("rejects unknown email and wrong password with the same UnauthorizedError", async () => {
+    // Act & Assert — unknown email
+    await expect(
+      authService.login({
+        email: "nobody@example.com",
+        password: "Password123!",
+      })
+    ).rejects.toThrow(UnauthorizedError);
+
+    // Act & Assert — wrong password
+    await expect(
+      authService.login({
+        email: "aarav@example.com",
+        password: "WrongPassword!",
+      })
+    ).rejects.toThrow(UnauthorizedError);
   });
 });
