@@ -1,4 +1,4 @@
-import { ConflictError, NotFoundError, ValidationError } from "../errors/AppError.js";
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "../errors/AppError.js";
 
 const MIN_TICKETS_PER_BOOKING = 1;
 
@@ -68,5 +68,49 @@ export class BookingService {
    */
   async getMyBookings(userId) {
     return this.bookingRepository.findByUserId(userId);
+  }
+
+  /**
+   * Cancels a booking and returns its tickets to the event's available seats.
+   * Throws:
+   * - NotFoundError (404) if booking does not exist
+   * - ForbiddenError (403) if the caller is not the booking owner
+   * - ConflictError (409) if already cancelled or if the event has started
+   */
+  async cancelBooking({ bookingId, userId }) {
+    const booking = await this.bookingRepository.findBookingWithEventById(bookingId);
+    if (!booking) {
+      throw new NotFoundError("Booking not found.", "BOOKING_NOT_FOUND");
+    }
+
+    // BUSINESS RULE: Only the user who made a booking can cancel it.
+    if (booking.userId !== userId) {
+      throw new ForbiddenError("You can only cancel your own bookings.");
+    }
+
+    // BUSINESS RULE: A booking cannot be cancelled twice.
+    if (booking.status === "CANCELLED") {
+      throw new ConflictError("This booking has already been cancelled.", "ALREADY_CANCELLED");
+    }
+
+    // BUSINESS RULE: Cancellation is only allowed before the event starts.
+    if (new Date(booking.event.startsAt) <= new Date()) {
+      throw new ConflictError(
+        "Cannot cancel a booking after the event has started.",
+        "EVENT_ALREADY_STARTED"
+      );
+    }
+
+    const result = await this.bookingRepository.cancelBookingAndReturnSeats({
+      bookingId: booking.id,
+      eventId: booking.eventId,
+      tickets: booking.tickets,
+    });
+
+    if (result.status === "ALREADY_CANCELLED") {
+      throw new ConflictError("This booking has already been cancelled.", "ALREADY_CANCELLED");
+    }
+
+    return result.booking;
   }
 }
