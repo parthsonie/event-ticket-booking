@@ -3,11 +3,14 @@
 > A full-stack Event Ticket Booking System built with **Test-Driven Development (Red → Green → Refactor)**, clean layered architecture (`routes → controllers → services → repositories → MySQL`), and the **Neon Playbill** UI design system. Users can browse and filter upcoming events, book tickets with real-time seat checks, and cancel eligible bookings; Admins can create, edit, and delete events and add seats.
 
 ## Screenshots
-*(Capture screenshots of the running app in `docs/screenshots/` before final submission.)*
 
-| Home / Events | Search & Filters | Booking Modal | My Bookings | Admin Panel |
-|---|---|---|---|---|
-| `docs/screenshots/home.png` | `docs/screenshots/search.png` | `docs/screenshots/booking.png` | `docs/screenshots/bookings.png` | `docs/screenshots/admin.png` |
+| Login / Auth | Upcoming Events | Search & Filters |
+|---|---|---|
+| ![Login](docs/Screenshots/Screenshot%202026-12-11%20155948.png) | ![Events](docs/Screenshots/Screenshot%202026-12-11%20160335.png) | ![Search](docs/Screenshots/Screenshot%202026-12-11%20160543.png) |
+
+| Booking Modal | My Bookings | Admin Panel |
+|---|---|---|
+| ![Booking](docs/Screenshots/Screenshot%202026-12-11%20160811.png) | ![My Bookings](docs/Screenshots/Screenshot%202026-12-11%20160848.png) | ![Admin](docs/Screenshots/Screenshot%202026-12-11%20160904.png) |
 
 ## Features
 - **JWT Authentication & Roles**: Register (`USER`), Log in, Bearer token protection (`401`), and `ADMIN`-only route guards (`403`).
