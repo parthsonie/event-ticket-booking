@@ -2,9 +2,14 @@ import express from "express";
 import cors from "cors";
 import { prisma as defaultPrisma } from "./db/prisma.js";
 import { PrismaUserRepository } from "./repositories/userRepository.js";
+import { PrismaEventRepository } from "./repositories/eventRepository.js";
 import { AuthService } from "./services/authService.js";
+import { EventService } from "./services/eventService.js";
 import { createAuthController } from "./controllers/authController.js";
+import { createEventController } from "./controllers/eventController.js";
 import { createAuthRouter } from "./routes/authRoutes.js";
+import { createEventRouter } from "./routes/eventRoutes.js";
+import { createAuthenticateMiddleware, requireAdmin } from "./middleware/authMiddleware.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
 /**
@@ -17,8 +22,14 @@ export function createApp(options = {}) {
   const jwtExpiresIn = options.jwtExpiresIn || process.env.JWT_EXPIRES_IN || "1d";
 
   const userRepository = new PrismaUserRepository(prisma);
+  const eventRepository = new PrismaEventRepository(prisma);
+
   const authService = new AuthService(userRepository, { jwtSecret, jwtExpiresIn });
+  const eventService = new EventService(eventRepository);
+
   const authController = createAuthController(authService);
+  const eventController = createEventController(eventService);
+  const authenticate = createAuthenticateMiddleware(jwtSecret);
 
   const app = express();
 
@@ -30,6 +41,7 @@ export function createApp(options = {}) {
   });
 
   app.use("/api/auth", createAuthRouter(authController));
+  app.use("/api/events", createEventRouter(eventController, authenticate, requireAdmin));
 
   app.use(errorHandler);
 
