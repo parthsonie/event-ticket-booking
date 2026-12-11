@@ -8,8 +8,8 @@ Source: *TDD Kata: Event Ticket Booking System* (Incubyte). Tick a box only when
 
 | # | Requirement | Done | Test file |
 |---|---|---|---|
-| A1 | `POST /api/auth/register` | ☐ | |
-| A2 | `POST /api/auth/login` (returns JWT) | ☐ | |
+| A1 | `POST /api/auth/register` | ☑ | `unit/authService.test.js`, `integration/auth.integration.test.js` |
+| A2 | `POST /api/auth/login` (returns JWT) | ☑ | `unit/authService.test.js`, `integration/auth.integration.test.js` |
 | A3 | `POST /api/events` (admin) | ☐ | |
 | A4 | `GET /api/events` (upcoming events) | ☐ | |
 | A5 | `GET /api/events/search` (name, venue, category, date range, price range) | ☐ | |
