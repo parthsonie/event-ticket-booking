@@ -40,17 +40,17 @@ Source: *TDD Kata: Event Ticket Booking System* (Incubyte). Tick a box only when
 
 | # | Requirement | Done |
 |---|---|---|
-| C1 | Registration form | ☐ |
-| C2 | Login form | ☐ |
-| C3 | Dashboard/home listing upcoming events | ☐ |
-| C4 | Search and filter events | ☐ |
-| C5 | "Book" button per event with ticket-count chooser | ☐ |
-| C6 | Book button disabled when sold out or already started | ☐ |
-| C7 | "My Bookings" page | ☐ |
-| C8 | "Cancel" button only on cancellable bookings | ☐ |
-| C9 | Admin UI: add, update, delete events | ☐ |
-| C10 | Admin UI: add seats | ☐ |
-| C11 | Visually appealing, responsive, great UX (follow `DESIGN.md`) | ☐ |
+| C1 | Registration form | ☑ |
+| C2 | Login form | ☑ |
+| C3 | Dashboard/home listing upcoming events | ☑ |
+| C4 | Search and filter events | ☑ |
+| C5 | "Book" button per event with ticket-count chooser | ☑ |
+| C6 | Book button disabled when sold out or already started | ☑ |
+| C7 | "My Bookings" page | ☑ |
+| C8 | "Cancel" button only on cancellable bookings | ☑ |
+| C9 | Admin UI: add, update, delete events | ☑ |
+| C10 | Admin UI: add seats | ☑ |
+| C11 | Visually appealing, responsive, great UX (follow `DESIGN.md`) | ☑ |
 
 ## D. Process
 
