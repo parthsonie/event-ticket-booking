@@ -102,4 +102,36 @@ describe("TicketCard theme plumbing", () => {
     expect(container.querySelector('[data-scoreboard="true"]')).not.toBeNull();
     expect(container.querySelector('[data-meter-variant="stadium"]')).not.toBeNull();
   });
+
+  it("renders conference badge motif, capacity SeatMeter, and decorative QR block", () => {
+    const { container } = render(
+      <TicketCard
+        event={makeEvent("conference", { name: "CraftCode India Summit" })}
+        onBook={vi.fn()}
+      />
+    );
+
+    const motif = container.querySelector('[data-motif="conference"]');
+    expect(motif).not.toBeNull();
+    expect(motif).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByText("SPEAKER • PASS")).toBeInTheDocument();
+    expect(container.querySelector('[data-meter-variant="capacity"]')).not.toBeNull();
+
+    const qr = container.querySelector('[data-qr-decorative="true"]');
+    expect(qr).not.toBeNull();
+    expect(qr).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("renders classic playbill 'other' motif for unknown categories", () => {
+    const { container } = render(
+      <TicketCard
+        event={makeEvent("workshop", { name: "Pottery Basics" })}
+        onBook={vi.fn()}
+      />
+    );
+
+    const motif = container.querySelector('[data-motif="other"]');
+    expect(motif).not.toBeNull();
+    expect(motif).toHaveAttribute("aria-hidden", "true");
+  });
 });
