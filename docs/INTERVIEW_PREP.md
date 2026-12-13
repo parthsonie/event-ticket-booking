@@ -24,6 +24,10 @@ Request → **route** → **controller** → **service** (business rules) → **
 | Price snapshot | Save the price at the time of booking | A printed receipt | `Booking.priceAtBooking` |
 | Dependency injection | Hand dependencies in instead of creating them inside | Plugging in a tool rather than building it in | service constructors |
 | Status codes | 400 bad input, 401 not logged in, 403 not allowed, 404 missing, 409 conflict | Different doors with different signs | error middleware |
+| Data-driven theming | Store theme tokens in one config map instead of `if/else` ladders | A wardrobe rack of 5 labeled outfits | `lib/categoryThemes.js` |
+| CSS custom properties | Pass `--card-accent` on an element so child SVGs/gradients adapt | A sticky note telling every helper what colour to use | `TicketCard.jsx` |
+| Inline SVG motifs | Draw lightweight, token-aware patterns/shapes in code (`aria-hidden="true"`) | Stencils stamped onto paper tickets | `CategoryArt.jsx` |
+| `prefers-reduced-motion` | Disable hover movement and animations for motion-sensitive users | Turning off flashing stage lights on request | `motion-reduce:` classes |
 
 ## 4. Likely questions (with short model answers)
 

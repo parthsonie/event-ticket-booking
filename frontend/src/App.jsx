@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
 import { Navbar } from "./components/Navbar.jsx";
 import { Footer } from "./components/Footer.jsx";
@@ -7,10 +7,13 @@ import { AuthPage } from "./pages/AuthPage.jsx";
 import { EventsPage } from "./pages/EventsPage.jsx";
 import { MyBookingsPage } from "./pages/MyBookingsPage.jsx";
 import { AdminPage } from "./pages/AdminPage.jsx";
+import { DevCardsPage } from "./pages/DevCardsPage.jsx";
 
 function AppShell() {
   const { user, logout } = useAuth();
   const [theme, setTheme] = useState("light");
+  const location = useLocation();
+  const isDevPreview = import.meta.env.DEV && location.pathname === "/dev/cards";
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
@@ -25,7 +28,9 @@ function AppShell() {
       <Navbar user={user} onLogout={logout} theme={theme} onToggleTheme={toggleTheme} />
 
       <div className="flex-1">
-        {!user ? (
+        {isDevPreview ? (
+          <DevCardsPage />
+        ) : !user ? (
           <AuthPage />
         ) : (
           <Routes>
