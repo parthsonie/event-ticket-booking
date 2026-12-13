@@ -17,44 +17,212 @@ enum BookingStatus {
   CANCELLED
 }
 
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  FAILED
+  EXPIRED
+}
+
+enum SeatHoldStatus {
+  ACTIVE
+  CONSUMED
+  RELEASED
+  EXPIRED
+}
+
+enum PaymentMode {
+  UPI
+  CARD
+  NETBANKING
+  WALLET
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+enum CouponType {
+  PERCENT
+  FLAT
+}
+
 model User {
-  id           Int       @id @default(autoincrement())
-  name         String
-  email        String    @unique
-  passwordHash String
-  role         Role      @default(USER)
-  createdAt    DateTime  @default(now())
-  bookings     Booking[]
+  id                Int                @id @default(autoincrement())
+  name              String
+  email             String             @unique
+  phone             String?
+  passwordHash      String
+  role              Role               @default(USER)
+  createdAt         DateTime           @default(now())
+  bookings          Booking[]
+  orders            Order[]
+  couponRedemptions CouponRedemption[]
 }
 
 model Event {
-  id             Int       @id @default(autoincrement())
-  eventCode      String    @unique
+  id             Int         @id @default(autoincrement())
+  eventCode      String      @unique
   name           String
   venue          String
   category       String
   startsAt       DateTime
   ticketPrice    Int
   seatsAvailable Int
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
   bookings       Booking[]
+  orderItems     OrderItem[]
+  seatHolds      SeatHold[]
 }
 
 model Booking {
   id             Int           @id @default(autoincrement())
   userId         Int
   eventId        Int
+  orderId        Int?
   tickets        Int
   priceAtBooking Int
   totalPrice     Int
   status         BookingStatus @default(CONFIRMED)
+  bookedFor      String?
+  attendeeName   String?
+  attendeeEmail  String?
+  attendeePhone  String?
   bookedAt       DateTime      @default(now())
   cancelledAt    DateTime?
 
-  user  User  @relation(fields: [userId], references: [id])
-  event Event @relation(fields: [eventId], references: [id])
+  user   User    @relation(fields: [userId], references: [id])
+  event  Event   @relation(fields: [eventId], references: [id])
+  order  Order?  @relation(fields: [orderId], references: [id])
+  refund Refund?
 
   @@index([userId])
   @@index([eventId])
+  @@index([orderId])
+}
+
+model Order {
+  id                 Int               @id @default(autoincrement())
+  userId             Int
+  status             OrderStatus       @default(PENDING_PAYMENT)
+  subtotal           Int
+  discountAmount     Int               @default(0)
+  grandTotal         Int
+  couponId           Int?
+  couponCodeSnapshot String?
+  bookedFor          String
+  attendeeName       String
+  attendeeEmail      String
+  attendeePhone      String
+  expiresAt          DateTime
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  user             User              @relation(fields: [userId], references: [id])
+  coupon           Coupon?           @relation(fields: [couponId], references: [id])
+  items            OrderItem[]
+  seatHolds        SeatHold[]
+  payments         Payment[]
+  bookings         Booking[]
+  refunds          Refund[]
+  couponRedemption CouponRedemption?
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model OrderItem {
+  id              Int   @id @default(autoincrement())
+  orderId         Int
+  eventId         Int
+  tickets         Int
+  priceAtCheckout Int
+  lineTotal       Int
+
+  order Order @relation(fields: [orderId], references: [id])
+  event Event @relation(fields: [eventId], references: [id])
+
+  @@index([orderId])
+  @@index([eventId])
+}
+
+model SeatHold {
+  id        Int            @id @default(autoincrement())
+  orderId   Int
+  eventId   Int
+  tickets   Int
+  status    SeatHoldStatus @default(ACTIVE)
+  expiresAt DateTime
+
+  order Order @relation(fields: [orderId], references: [id])
+  event Event @relation(fields: [eventId], references: [id])
+
+  @@index([orderId])
+  @@index([eventId])
+  @@index([status, expiresAt])
+}
+
+model Payment {
+  id             Int           @id @default(autoincrement())
+  orderId        Int
+  idempotencyKey String        @unique
+  mode           PaymentMode
+  status         PaymentStatus
+  amount         Int
+  maskedDetail   String?
+  failureReason  String?
+  createdAt      DateTime      @default(now())
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
+}
+
+model Refund {
+  id        Int      @id @default(autoincrement())
+  bookingId Int      @unique
+  orderId   Int
+  amount    Int
+  status    String   @default("PROCESSED")
+  createdAt DateTime @default(now())
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+  order   Order   @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
+}
+
+model Coupon {
+  id                   Int                @id @default(autoincrement())
+  code                 String             @unique
+  type                 CouponType
+  value                Int
+  maxDiscount          Int?
+  minOrderAmount       Int                @default(0)
+  validFrom            DateTime
+  validTo              DateTime
+  totalUsageLimit      Int?
+  perUserLimit         Int                @default(1)
+  applicableCategories String?
+  active               Boolean            @default(true)
+  createdAt            DateTime           @default(now())
+  orders               Order[]
+  redemptions          CouponRedemption[]
+}
+
+model CouponRedemption {
+  id         Int      @id @default(autoincrement())
+  couponId   Int
+  userId     Int
+  orderId    Int      @unique
+  redeemedAt DateTime @default(now())
+
+  coupon Coupon @relation(fields: [couponId], references: [id])
+  user   User   @relation(fields: [userId], references: [id])
+  order  Order  @relation(fields: [orderId], references: [id])
+
+  @@index([couponId, userId])
 }
