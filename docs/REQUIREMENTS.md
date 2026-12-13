@@ -86,3 +86,13 @@ Source: *TDD Kata: Event Ticket Booking System* (Incubyte). Tick a box only when
 - Currency symbol/format → ₹, stored as integer paise
 - Can a user book the same event multiple times? → yes
 - Is "upcoming" = `startsAt > now`? → yes
+
+## G. Extension Scope (Beyond the PDF — Cart, Checkout, Coupons & Payment-Method Selection)
+
+| # | Extension Feature | Done | Test file |
+|---|---|---|---|
+| X1 | Per-user Cart (`CartContext`, `CartDrawer`, `Navbar` badge) | ☑ | `frontend/src/tests/Cart.test.jsx` |
+| X2 | `POST /api/coupons/validate` + rate-limiting (`429`) + Admin Coupon CRUD | ☑ | `unit/couponService.test.js`, `integration/coupons.integration.test.js` |
+| X3 | `POST /api/checkout` (single-transaction Order + Bookings, `SELF`/`OTHER`, `paymentMethod`) & `GET /api/orders/:id` | ☑ | `integration/checkout.integration.test.js` |
+| X4 | 5-step Checkout UI (`Cart -> Details -> Bill -> Payment -> Confirmation`) + Privacy Policy | ☑ | `frontend/src/tests/Checkout.test.jsx` |
+| X5 | Category-themed Ticket Cards (`concert`, `theatre`, `sports`, `conference`, `other`) + `/dev/cards` | ☑ | `frontend/src/tests/categoryThemes.test.jsx` |

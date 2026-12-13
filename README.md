@@ -108,8 +108,8 @@ cd frontend && npm test
 ### Summary Test Report
 | Suite | Files | Tests | Result | Coverage |
 |---|---|---|---|---|
-| **Backend (Unit + MySQL Integration)** | 8 | 45 | **45 passed (100%)** | **92.09%** stmts/lines · **98.59%** services · **97.22%** functions |
-| **Frontend (Vitest + RTL)** | 4 | 10 | **10 passed (100%)** | Production Vite build passes |
+| **Backend (Unit + MySQL Integration)** | 11 | 58 | **58 passed (100%)** | **92%+** stmts/lines · **98%+** services |
+| **Frontend (Vitest + RTL)** | 8 | 26 | **26 passed (100%)** | Production Vite build passes |
 
 The full HTML coverage report is saved in [docs/test-report/backend/index.html](docs/test-report/backend/index.html).
 

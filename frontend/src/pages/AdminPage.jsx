@@ -3,6 +3,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { eventsApi } from "../api/client.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { formatEventDate, formatPaiseToRupees } from "../lib/format.js";
+import { AdminCouponsSection } from "../components/AdminCouponsSection.jsx";
 
 const EMPTY_FORM = {
   eventCode: "",
@@ -311,6 +312,8 @@ export function AdminPage() {
             </tbody>
           </table>
         </div>
+
+        <AdminCouponsSection token={token} />
       </main>
     </div>
   );

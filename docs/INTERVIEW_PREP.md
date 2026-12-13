@@ -28,6 +28,9 @@ Request → **route** → **controller** → **service** (business rules) → **
 | CSS custom properties | Pass `--card-accent` on an element so child SVGs/gradients adapt | A sticky note telling every helper what colour to use | `TicketCard.jsx` |
 | Inline SVG motifs | Draw lightweight, token-aware patterns/shapes in code (`aria-hidden="true"`) | Stencils stamped onto paper tickets | `CategoryArt.jsx` |
 | `prefers-reduced-motion` | Disable hover movement and animations for motion-sensitive users | Turning off flashing stage lights on request | `motion-reduce:` classes |
+| Single-transaction checkout | Reserve seats, create `Order`, `CONFIRMED` `Booking`s, and `CouponRedemption` atomically | Checking out at a register: bag, receipt, and ticket happen together or not at all | `repositories/orderRepository.js` |
+| Zero-trust server totals | Client sends `eventId` + `tickets` + `couponCode`; server computes all paise math | Checking the store's barcode scanner instead of a sticky note on the item | `services/checkoutService.js` |
+| Coupon rate limiting | Block repeated invalid promo guesses with `429` after 5 failures/minute | Locking a padlock after 5 wrong combinations | `controllers/couponController.js` |
 
 ## 4. Likely questions (with short model answers)
 
