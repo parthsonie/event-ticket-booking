@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
 import { Navbar } from "./components/Navbar.jsx";
+import { Footer } from "./components/Footer.jsx";
 import { AuthPage } from "./pages/AuthPage.jsx";
 import { EventsPage } from "./pages/EventsPage.jsx";
 import { MyBookingsPage } from "./pages/MyBookingsPage.jsx";
@@ -20,22 +21,26 @@ function AppShell() {
   }
 
   return (
-    <div className="min-h-screen bg-paper-50 text-ink-950 dark:bg-ink-950 dark:text-paper-50 transition-colors">
+    <div className="flex min-h-screen flex-col bg-paper-50 text-ink-950 dark:bg-ink-950 dark:text-paper-50 transition-colors">
       <Navbar user={user} onLogout={logout} theme={theme} onToggleTheme={toggleTheme} />
 
-      {!user ? (
-        <AuthPage />
-      ) : (
-        <Routes>
-          <Route path="/" element={<EventsPage />} />
-          <Route path="/bookings" element={<MyBookingsPage />} />
-          <Route
-            path="/admin"
-            element={user.role === "ADMIN" ? <AdminPage /> : <Navigate to="/" replace />}
-          />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      )}
+      <div className="flex-1">
+        {!user ? (
+          <AuthPage />
+        ) : (
+          <Routes>
+            <Route path="/" element={<EventsPage />} />
+            <Route path="/bookings" element={<MyBookingsPage />} />
+            <Route
+              path="/admin"
+              element={user.role === "ADMIN" ? <AdminPage /> : <Navigate to="/" replace />}
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        )}
+      </div>
+
+      {user && <Footer user={user} />}
     </div>
   );
 }
