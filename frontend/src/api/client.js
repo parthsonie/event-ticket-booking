@@ -75,3 +75,19 @@ export const bookingsApi = {
   cancel: (bookingId, token) =>
     request(`/api/bookings/${bookingId}/cancel`, { method: "POST" }, token),
 };
+
+export const couponsApi = {
+  validate: (payload, token) =>
+    request("/api/coupons/validate", { method: "POST", body: JSON.stringify(payload) }, token),
+  listAdmin: (token) => request("/api/admin/coupons", {}, token),
+  createAdmin: (payload, token) =>
+    request("/api/admin/coupons", { method: "POST", body: JSON.stringify(payload) }, token),
+  updateAdmin: (id, payload, token) =>
+    request(`/api/admin/coupons/${id}`, { method: "PATCH", body: JSON.stringify(payload) }, token),
+};
+
+export const checkoutApi = {
+  checkout: (payload, token) =>
+    request("/api/checkout", { method: "POST", body: JSON.stringify(payload) }, token),
+  getOrder: (orderId, token) => request(`/api/orders/${orderId}`, {}, token),
+};

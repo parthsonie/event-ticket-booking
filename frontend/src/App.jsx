@@ -9,6 +9,8 @@ import { AuthPage } from "./pages/AuthPage.jsx";
 import { EventsPage } from "./pages/EventsPage.jsx";
 import { MyBookingsPage } from "./pages/MyBookingsPage.jsx";
 import { AdminPage } from "./pages/AdminPage.jsx";
+import { CheckoutPage } from "./pages/CheckoutPage.jsx";
+import { PrivacyPolicyPage } from "./pages/PrivacyPolicyPage.jsx";
 import { DevCardsPage } from "./pages/DevCardsPage.jsx";
 
 function AppContent() {
@@ -48,6 +50,8 @@ function AppContent() {
           <Routes>
             <Route path="/" element={<EventsPage onOpenCart={() => setCartOpen(true)} />} />
             <Route path="/bookings" element={<MyBookingsPage />} />
+            <Route path="/checkout" element={<CheckoutPage />} />
+            <Route path="/privacy" element={<PrivacyPolicyPage />} />
             <Route
               path="/admin"
               element={user.role === "ADMIN" ? <AdminPage /> : <Navigate to="/" replace />}
