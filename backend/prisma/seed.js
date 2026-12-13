@@ -99,6 +99,59 @@ async function main() {
   }
 
   console.log(`Sample events ready: ${sampleEvents.length} events seeded.`);
+
+  const now = Date.now();
+  const demoCoupons = [
+    {
+      code: "ENCORE10",
+      type: "PERCENT",
+      value: 10,
+      maxDiscount: 30000, // ₹300 cap
+      minOrderAmount: 0,
+      validFrom: new Date(now - DAY_MS),
+      validTo: new Date(now + 60 * DAY_MS),
+      totalUsageLimit: 500,
+      perUserLimit: 3,
+      applicableCategories: null,
+      active: true,
+    },
+    {
+      code: "FLAT200",
+      type: "FLAT",
+      value: 20000, // ₹200 off
+      maxDiscount: null,
+      minOrderAmount: 100000, // ₹1,000 min
+      validFrom: new Date(now - DAY_MS),
+      validTo: new Date(now + 60 * DAY_MS),
+      totalUsageLimit: 200,
+      perUserLimit: 2,
+      applicableCategories: null,
+      active: true,
+    },
+    {
+      code: "CONCERT500",
+      type: "FLAT",
+      value: 50000, // ₹500 off concerts
+      maxDiscount: null,
+      minOrderAmount: 150000,
+      validFrom: new Date(now - DAY_MS),
+      validTo: new Date(now + 60 * DAY_MS),
+      totalUsageLimit: 100,
+      perUserLimit: 1,
+      applicableCategories: "concert",
+      active: true,
+    },
+  ];
+
+  for (const coupon of demoCoupons) {
+    await prisma.coupon.upsert({
+      where: { code: coupon.code },
+      update: {},
+      create: coupon,
+    });
+  }
+
+  console.log(`Demo coupons ready: ${demoCoupons.map((c) => c.code).join(", ")}.`);
 }
 
 main()
