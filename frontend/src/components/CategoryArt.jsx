@@ -88,9 +88,39 @@ function TheatreArt() {
   );
 }
 
+function SportsArt() {
+  return (
+    <div
+      data-motif="sports"
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+    >
+      {/* Diagonal stadium turf / floodlight stripes */}
+      <svg className="absolute inset-0 h-full w-full opacity-15" viewBox="0 0 400 220" preserveAspectRatio="none">
+        <defs>
+          <pattern
+            id="sports-stripes"
+            width="24"
+            height="24"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(35)"
+          >
+            <rect width="10" height="24" fill="var(--card-accent)" />
+          </pattern>
+        </defs>
+        <rect width="400" height="220" fill="url(#sports-stripes)" opacity="0.45" />
+        {/* Kinetic speed lines */}
+        <line x1="250" y1="190" x2="385" y2="190" stroke="var(--card-secondary)" strokeWidth="4" strokeLinecap="round" />
+        <line x1="285" y1="202" x2="385" y2="202" stroke="var(--card-accent)" strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    </div>
+  );
+}
+
 const ART_BY_CATEGORY = {
   concert: ConcertArt,
   theatre: TheatreArt,
+  sports: SportsArt,
 };
 
 /**

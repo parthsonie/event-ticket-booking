@@ -43,9 +43,18 @@ export function TicketCard({ event, onBook }) {
 
         <div className="relative z-10 flex items-start justify-between gap-3">
           <CategoryBadge category={event.category} />
-          <span className="font-mono text-xs font-bold text-ink-600 dark:text-paper-300 tabular-nums">
-            {formatCountdown(event.startsAt)}
-          </span>
+          {theme.scoreboardCountdown ? (
+            <span
+              data-scoreboard="true"
+              className="rounded-md border-2 border-ink-950 bg-ink-950 px-2.5 py-0.5 font-mono text-xs font-extrabold uppercase text-acid-400 tabular-nums"
+            >
+              {formatCountdown(event.startsAt)}
+            </span>
+          ) : (
+            <span className="font-mono text-xs font-bold text-ink-600 dark:text-paper-300 tabular-nums">
+              {formatCountdown(event.startsAt)}
+            </span>
+          )}
         </div>
 
         <div className="relative z-10">
@@ -104,7 +113,7 @@ export function TicketCard({ event, onBook }) {
           </span>
         </div>
 
-        <SeatMeter seatsAvailable={event.seatsAvailable} />
+        <SeatMeter seatsAvailable={event.seatsAvailable} variant={theme.meterVariant || "default"} />
 
         <button
           type="button"
