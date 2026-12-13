@@ -117,10 +117,51 @@ function SportsArt() {
   );
 }
 
+function ConferenceArt() {
+  return (
+    <div
+      data-motif="conference"
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+    >
+      {/* Punched lanyard slot at top-center */}
+      <div className="mx-auto mt-2.5 h-2.5 w-14 rounded-full border-2 border-ink-950/50 dark:border-paper-300/40 bg-paper-100 dark:bg-ink-950" />
+
+      {/* Subtle dot-matrix grid & agenda rule lines */}
+      <svg className="absolute inset-0 h-full w-full opacity-20" viewBox="0 0 400 220" preserveAspectRatio="none">
+        <defs>
+          <pattern id="conf-grid" width="18" height="18" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1" fill="var(--card-secondary)" />
+          </pattern>
+        </defs>
+        <rect width="400" height="220" fill="url(#conf-grid)" opacity="0.45" />
+        <line x1="24" y1="176" x2="376" y2="176" stroke="var(--card-accent)" strokeWidth="1.5" />
+      </svg>
+    </div>
+  );
+}
+
+function OtherArt() {
+  return (
+    <div
+      data-motif="other"
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+    >
+      <div
+        className="absolute -right-8 -bottom-8 h-32 w-32 rounded-full opacity-15"
+        style={{ backgroundColor: "var(--card-accent)" }}
+      />
+    </div>
+  );
+}
+
 const ART_BY_CATEGORY = {
   concert: ConcertArt,
   theatre: TheatreArt,
   sports: SportsArt,
+  conference: ConferenceArt,
+  other: OtherArt,
 };
 
 /**

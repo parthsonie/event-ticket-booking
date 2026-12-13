@@ -105,9 +105,27 @@ export function TicketCard({ event, onBook }) {
         className={`md:w-52 p-5 sm:p-6 ${theme.stubBgClass} rounded-b-3xl md:rounded-bl-none md:rounded-r-3xl flex flex-col justify-between gap-4`}
       >
         <div className="space-y-2">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-ink-600 dark:text-paper-300">
-            {theme.stubLabel}
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-ink-600 dark:text-paper-300">
+              {theme.stubLabel}
+            </p>
+            {theme.showQrStub && (
+              <svg
+                data-qr-decorative="true"
+                aria-hidden="true"
+                className="h-6 w-6 shrink-0 text-ink-950 dark:text-paper-50"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
+                <rect x="2" y="2" width="7" height="7" />
+                <rect x="15" y="2" width="7" height="7" />
+                <rect x="2" y="15" width="7" height="7" />
+                <rect x="11" y="11" width="3" height="3" />
+                <rect x="16" y="15" width="6" height="2" />
+                <rect x="15" y="19" width="7" height="3" />
+              </svg>
+            )}
+          </div>
           <span className="inline-block rounded-xl border-2 border-ink-950 bg-sun-400 px-3 py-1 font-mono text-lg font-extrabold text-ink-950 tabular-nums -rotate-1">
             {formatPaiseToRupees(event.ticketPrice)}
           </span>
