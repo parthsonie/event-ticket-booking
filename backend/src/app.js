@@ -11,11 +11,14 @@ import { EventService } from "./services/eventService.js";
 import { BookingService } from "./services/bookingService.js";
 import { CouponService } from "./services/couponService.js";
 import { CheckoutService } from "./services/checkoutService.js";
+import { MockPaymentProvider } from "./services/paymentProvider.js";
+import { PaymentService } from "./services/paymentService.js";
 import { createAuthController } from "./controllers/authController.js";
 import { createEventController } from "./controllers/eventController.js";
 import { createBookingController } from "./controllers/bookingController.js";
 import { createCouponController } from "./controllers/couponController.js";
 import { createCheckoutController } from "./controllers/checkoutController.js";
+import { createPaymentController } from "./controllers/paymentController.js";
 import { createAuthRouter } from "./routes/authRoutes.js";
 import { createEventRouter } from "./routes/eventRoutes.js";
 import { createBookingRouter } from "./routes/bookingRoutes.js";
@@ -49,12 +52,15 @@ export function createApp(options = {}) {
     userRepository,
     couponService,
   });
+  const paymentProvider = new MockPaymentProvider();
+  const paymentService = new PaymentService({ orderRepository, paymentProvider });
 
   const authController = createAuthController(authService);
   const eventController = createEventController(eventService);
   const bookingController = createBookingController(bookingService);
   const couponController = createCouponController(couponService, eventRepository);
   const checkoutController = createCheckoutController(checkoutService);
+  const paymentController = createPaymentController(paymentService);
   const authenticate = createAuthenticateMiddleware(jwtSecret);
 
   const app = express();
@@ -72,7 +78,7 @@ export function createApp(options = {}) {
   app.use("/api/coupons", createCouponRouter(couponController, authenticate));
   app.use("/api/admin/coupons", createAdminCouponRouter(couponController, authenticate, requireAdmin));
   app.use("/api/checkout", createCheckoutRouter(checkoutController, authenticate));
-  app.use("/api/orders", createOrderRouter(checkoutController, authenticate));
+  app.use("/api/orders", createOrderRouter(checkoutController, paymentController, authenticate));
 
   app.use(errorHandler);
 

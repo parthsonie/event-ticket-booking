@@ -23,6 +23,13 @@ const checkoutSchema = z.object({
   savePhone: z.boolean().optional(),
 });
 
+const payOrderSchema = z.object({
+  idempotencyKey: z.string().trim().min(1, "idempotencyKey is required"),
+  mode: z.enum(["UPI", "CARD", "NETBANKING", "WALLET"]),
+  maskedDetail: z.string().optional(),
+  simulateOutcome: z.enum(["SUCCEEDED", "FAILED", "PENDING"]).optional(),
+});
+
 export function createCheckoutRouter(checkoutController, authenticate) {
   const router = Router();
   router.use(authenticate);
@@ -30,9 +37,11 @@ export function createCheckoutRouter(checkoutController, authenticate) {
   return router;
 }
 
-export function createOrderRouter(checkoutController, authenticate) {
+export function createOrderRouter(checkoutController, paymentController, authenticate) {
   const router = Router();
   router.use(authenticate);
   router.get("/:id", checkoutController.getOrder);
+  router.post("/:id/pay", validateBody(payOrderSchema), paymentController.pay);
+  router.get("/:id/payment-status", paymentController.status);
   return router;
 }

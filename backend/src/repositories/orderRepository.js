@@ -127,4 +127,130 @@ export class PrismaOrderRepository {
       },
     });
   }
+
+  async findPaymentByIdempotencyKey(idempotencyKey) {
+    return this.prisma.payment.findUnique({ where: { idempotencyKey } });
+  }
+
+  async createPendingPayment({ orderId, idempotencyKey, mode, amount, maskedDetail }) {
+    return this.prisma.payment.create({
+      data: {
+        orderId,
+        idempotencyKey,
+        mode,
+        status: "PENDING",
+        amount,
+        maskedDetail,
+      },
+    });
+  }
+
+  /**
+   * Marks payment SUCCEEDED, order PAID, holds CONSUMED, creates CONFIRMED bookings,
+   * and records CouponRedemption in one atomic MySQL transaction.
+   */
+  async finalizePaidOrder({ order, idempotencyKey, mode, maskedDetail, existingPaymentId }) {
+    return this.prisma.$transaction(async (tx) => {
+      const payment = existingPaymentId
+        ? await tx.payment.update({
+            where: { id: existingPaymentId },
+            data: { status: "SUCCEEDED" },
+          })
+        : await tx.payment.create({
+            data: {
+              orderId: order.id,
+              idempotencyKey,
+              mode,
+              status: "SUCCEEDED",
+              amount: order.grandTotal,
+              maskedDetail,
+            },
+          });
+
+      const updatedOrder = await tx.order.update({
+        where: { id: order.id },
+        data: { status: "PAID" },
+        include: { items: { include: { event: true } } },
+      });
+
+      await tx.seatHold.updateMany({
+        where: { orderId: order.id, status: "ACTIVE" },
+        data: { status: "CONSUMED" },
+      });
+
+      const bookings = [];
+      for (const item of order.items) {
+        const booking = await tx.booking.create({
+          data: {
+            userId: order.userId,
+            eventId: item.eventId,
+            orderId: order.id,
+            tickets: item.tickets,
+            priceAtBooking: item.priceAtCheckout,
+            totalPrice: item.lineTotal,
+            status: "CONFIRMED",
+            bookedFor: order.bookedFor,
+            attendeeName: order.attendeeName,
+            attendeeEmail: order.attendeeEmail,
+            attendeePhone: order.attendeePhone,
+          },
+          include: { event: true },
+        });
+        bookings.push(booking);
+      }
+
+      if (order.couponId) {
+        await tx.couponRedemption.create({
+          data: {
+            couponId: order.couponId,
+            userId: order.userId,
+            orderId: order.id,
+          },
+        });
+      }
+
+      return { order: updatedOrder, payment, bookings };
+    });
+  }
+
+  /**
+   * Marks payment FAILED, order FAILED, and releases ACTIVE seat holds back to Event.
+   */
+  async failOrderAndReleaseHolds({ order, idempotencyKey, mode, maskedDetail, failureReason }) {
+    return this.prisma.$transaction(async (tx) => {
+      const payment = await tx.payment.create({
+        data: {
+          orderId: order.id,
+          idempotencyKey,
+          mode,
+          status: "FAILED",
+          amount: order.grandTotal,
+          maskedDetail,
+          failureReason,
+        },
+      });
+
+      await tx.order.update({
+        where: { id: order.id },
+        data: { status: "FAILED" },
+      });
+
+      const activeHolds = await tx.seatHold.findMany({
+        where: { orderId: order.id, status: "ACTIVE" },
+      });
+
+      for (const hold of activeHolds) {
+        await tx.seatHold.update({
+          where: { id: hold.id },
+          data: { status: "RELEASED" },
+        });
+        await tx.event.update({
+          where: { id: hold.eventId },
+          data: { seatsAvailable: { increment: hold.tickets } },
+        });
+      }
+
+      return payment;
+    });
+  }
 }
