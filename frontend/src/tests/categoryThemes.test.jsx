@@ -41,4 +41,35 @@ describe("TicketCard theme plumbing", () => {
     rerender(<TicketCard event={makeEvent("comedy-night")} onBook={vi.fn()} />);
     expect(screen.getByRole("article")).toHaveAttribute("data-category", "other");
   });
+
+  it("renders concert decorative motif (aria-hidden), ADMIT ONE • GA stub, and italic accent word", () => {
+    const { container } = render(
+      <TicketCard
+        event={makeEvent("concert", { name: "Midnight Neon Rock Fest" })}
+        onBook={vi.fn()}
+      />
+    );
+
+    const motif = container.querySelector('[data-motif="concert"]');
+    expect(motif).not.toBeNull();
+    expect(motif).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByText("ADMIT ONE • GA")).toBeInTheDocument();
+
+    const italicWord = container.querySelector("h3 .font-serif.italic");
+    expect(italicWord).not.toBeNull();
+    expect(italicWord).toHaveTextContent("Fest");
+  });
+
+  it("keeps Book disabled for sold-out and started concert events", () => {
+    const { rerender } = render(
+      <TicketCard event={makeEvent("concert", { seatsAvailable: 0 })} onBook={vi.fn()} />
+    );
+    expect(screen.getByRole("button", { name: /sold out/i })).toBeDisabled();
+
+    const past = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    rerender(
+      <TicketCard event={makeEvent("concert", { startsAt: past, seatsAvailable: 10 })} onBook={vi.fn()} />
+    );
+    expect(screen.getByRole("button", { name: /started/i })).toBeDisabled();
+  });
 });
