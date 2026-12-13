@@ -6,7 +6,14 @@ import { formatPaiseToRupees } from "../lib/format.js";
  * Modal / bottom-sheet for choosing ticket count (1..seatsAvailable)
  * and confirming a booking with a live price breakdown.
  */
-export function BookingModal({ event, onClose, onConfirm, isSubmitting, error }) {
+export function BookingModal({
+  event,
+  onClose,
+  onConfirm,
+  isSubmitting,
+  error,
+  confirmLabel = "Confirm Booking",
+}) {
   const [tickets, setTickets] = useState(1);
   const maxTickets = Math.max(1, event.seatsAvailable);
   const totalPaise = event.ticketPrice * tickets;
@@ -116,7 +123,7 @@ export function BookingModal({ event, onClose, onConfirm, isSubmitting, error })
             disabled={isSubmitting}
             className="min-h-[44px] flex-[2] rounded-full border-2 border-ink-950 bg-tangerine-500 px-4 py-2 font-display text-sm font-extrabold uppercase tracking-wide text-ink-950 shadow-[3px_3px_0_0_#100E1B] hover:brightness-105 disabled:opacity-60"
           >
-            {isSubmitting ? "Booking..." : "Confirm Booking"}
+            {isSubmitting ? "Please wait..." : confirmLabel}
           </button>
         </div>
       </div>

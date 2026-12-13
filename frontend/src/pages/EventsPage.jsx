@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { CheckCircle2, Search, SlidersHorizontal } from "lucide-react";
-import { eventsApi, bookingsApi } from "../api/client.js";
+import { eventsApi } from "../api/client.js";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useCart } from "../context/CartContext.jsx";
 import { MarqueeStrip } from "../components/MarqueeStrip.jsx";
 import { TicketCard } from "../components/TicketCard.jsx";
 import { BookingModal } from "../components/BookingModal.jsx";
@@ -14,8 +15,9 @@ const CATEGORIES = ["", "concert", "conference", "sports", "theatre"];
  * Main Events dashboard: Aurora hero, search & filter bar, MarqueeStrip,
  * Collectible Ticket grid, and BookingModal flow.
  */
-export function EventsPage() {
+export function EventsPage({ onOpenCart }) {
   const { token } = useAuth();
+  const { addToCart } = useCart();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -64,20 +66,11 @@ export function EventsPage() {
     return () => clearTimeout(timer);
   }, [name, category, venue, minRupees, maxRupees, fromDate, toDate, token]);
 
-  async function handleConfirmBooking(tickets) {
+  function handleAddToCart(tickets) {
     if (!selectedEvent) return;
-    setBookingSubmitting(true);
-    setBookingError("");
-    try {
-      const data = await bookingsApi.book(selectedEvent.id, tickets, token);
-      setConfirmedBanner(data.booking);
-      setSelectedEvent(null);
-      await fetchEvents();
-    } catch (err) {
-      setBookingError(err.message);
-    } finally {
-      setBookingSubmitting(false);
-    }
+    addToCart(selectedEvent, tickets);
+    setSelectedEvent(null);
+    if (onOpenCart) onOpenCart();
   }
 
   return (
@@ -276,7 +269,8 @@ export function EventsPage() {
         <BookingModal
           event={selectedEvent}
           onClose={() => setSelectedEvent(null)}
-          onConfirm={handleConfirmBooking}
+          onConfirm={handleAddToCart}
+          confirmLabel="Add to Cart"
           isSubmitting={bookingSubmitting}
           error={bookingError}
         />

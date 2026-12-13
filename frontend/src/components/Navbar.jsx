@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom";
-import { LogOut, Moon, Sun, Ticket } from "lucide-react";
+import { LogOut, Moon, ShoppingBag, Sun, Ticket } from "lucide-react";
 
 /**
- * Top navigation bar for Encore with role-based links and Playbill/After Hours theme toggle.
+ * Top navigation bar for Encore with role-based links, Cart badge, and Playbill/After Hours theme toggle.
  */
-export function Navbar({ user, onLogout, theme, onToggleTheme }) {
+export function Navbar({ user, onLogout, theme, onToggleTheme, cartCount = 0, onOpenCart }) {
   return (
     <header className="sticky top-0 z-40 border-b-2 border-ink-950 bg-paper-50/95 dark:bg-ink-950/95 backdrop-blur">
       <div className="mx-auto flex max-w-[1240px] items-center justify-between px-4 sm:px-6 py-3">
@@ -42,6 +42,18 @@ export function Navbar({ user, onLogout, theme, onToggleTheme }) {
                 </Link>
               )}
             </>
+          )}
+
+          {user && (
+            <button
+              type="button"
+              onClick={onOpenCart}
+              aria-label="Open cart"
+              className="relative inline-flex min-h-[40px] items-center gap-1.5 rounded-full border-2 border-ink-950 bg-sun-400 px-3 py-1.5 text-xs font-extrabold uppercase text-ink-950 shadow-[2px_2px_0_0_#100E1B] hover:brightness-105"
+            >
+              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+              <span className="font-mono tabular-nums">{cartCount}</span>
+            </button>
           )}
 
           <button
