@@ -55,8 +55,42 @@ function ConcertArt() {
   );
 }
 
+function TheatreArt() {
+  return (
+    <div
+      data-motif="theatre"
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+    >
+      {/* Classic gold inner border */}
+      <div className="absolute inset-2 rounded-2xl border border-sun-400/50" />
+
+      {/* Soft stage spotlight */}
+      <div
+        className="absolute -right-8 top-6 h-40 w-40 rounded-full opacity-20 blur-xl"
+        style={{
+          background: "radial-gradient(circle, var(--card-highlight) 0%, transparent 70%)",
+        }}
+      />
+
+      {/* Scalloped velvet curtain valance along top edge (parts slightly on hover) */}
+      <svg
+        className="absolute left-0 top-0 h-6 w-full opacity-20 transition-transform duration-300 group-hover:scale-x-105 motion-reduce:transition-none motion-reduce:transform-none"
+        viewBox="0 0 400 24"
+        preserveAspectRatio="none"
+      >
+        <path
+          d="M0 0 H400 V10 Q375 24 350 10 Q325 24 300 10 Q275 24 250 10 Q225 24 200 10 Q175 24 150 10 Q125 24 100 10 Q75 24 50 10 Q25 24 0 10 Z"
+          fill="var(--card-secondary)"
+        />
+      </svg>
+    </div>
+  );
+}
+
 const ART_BY_CATEGORY = {
   concert: ConcertArt,
+  theatre: TheatreArt,
 };
 
 /**

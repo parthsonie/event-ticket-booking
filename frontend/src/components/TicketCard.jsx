@@ -57,7 +57,7 @@ export function TicketCard({ event, onBook }) {
               Front-row · Music &amp; Dance
             </p>
           )}
-          <h3 className="font-display text-2xl font-extrabold leading-tight tracking-tight text-ink-950 dark:text-paper-50">
+          <h3 className={`${theme.titleClass || "font-display text-2xl font-extrabold leading-tight tracking-tight"} text-ink-950 dark:text-paper-50`}>
             {event.name}
           </h3>
           <div className="mt-3 space-y-1.5 text-sm text-ink-600 dark:text-paper-300">
@@ -74,7 +74,7 @@ export function TicketCard({ event, onBook }) {
 
         <div className="relative z-10 flex items-center justify-between pt-2">
           <span className="font-mono text-xs font-bold uppercase tracking-widest text-ink-600 dark:text-paper-300">
-            CODE {event.eventCode}
+            {theme.metaPrefix}CODE {event.eventCode}
           </span>
           {hasStarted && <StatusStamp label="STARTED" tone="muted" />}
           {!hasStarted && isSoldOut && <StatusStamp label="SOLD OUT" tone="danger" />}
