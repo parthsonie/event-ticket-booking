@@ -5,18 +5,22 @@ import { PrismaUserRepository } from "./repositories/userRepository.js";
 import { PrismaEventRepository } from "./repositories/eventRepository.js";
 import { PrismaBookingRepository } from "./repositories/bookingRepository.js";
 import { PrismaCouponRepository } from "./repositories/couponRepository.js";
+import { PrismaOrderRepository } from "./repositories/orderRepository.js";
 import { AuthService } from "./services/authService.js";
 import { EventService } from "./services/eventService.js";
 import { BookingService } from "./services/bookingService.js";
 import { CouponService } from "./services/couponService.js";
+import { CheckoutService } from "./services/checkoutService.js";
 import { createAuthController } from "./controllers/authController.js";
 import { createEventController } from "./controllers/eventController.js";
 import { createBookingController } from "./controllers/bookingController.js";
 import { createCouponController } from "./controllers/couponController.js";
+import { createCheckoutController } from "./controllers/checkoutController.js";
 import { createAuthRouter } from "./routes/authRoutes.js";
 import { createEventRouter } from "./routes/eventRoutes.js";
 import { createBookingRouter } from "./routes/bookingRoutes.js";
 import { createCouponRouter, createAdminCouponRouter } from "./routes/couponRoutes.js";
+import { createCheckoutRouter, createOrderRouter } from "./routes/checkoutRoutes.js";
 import { createAuthenticateMiddleware, requireAdmin } from "./middleware/authMiddleware.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
@@ -33,16 +37,24 @@ export function createApp(options = {}) {
   const eventRepository = new PrismaEventRepository(prisma);
   const bookingRepository = new PrismaBookingRepository(prisma);
   const couponRepository = new PrismaCouponRepository(prisma);
+  const orderRepository = new PrismaOrderRepository(prisma);
 
   const authService = new AuthService(userRepository, { jwtSecret, jwtExpiresIn });
   const eventService = new EventService(eventRepository);
   const bookingService = new BookingService(bookingRepository);
   const couponService = new CouponService(couponRepository);
+  const checkoutService = new CheckoutService({
+    orderRepository,
+    eventRepository,
+    userRepository,
+    couponService,
+  });
 
   const authController = createAuthController(authService);
   const eventController = createEventController(eventService);
   const bookingController = createBookingController(bookingService);
   const couponController = createCouponController(couponService, eventRepository);
+  const checkoutController = createCheckoutController(checkoutService);
   const authenticate = createAuthenticateMiddleware(jwtSecret);
 
   const app = express();
@@ -59,6 +71,8 @@ export function createApp(options = {}) {
   app.use("/api/bookings", createBookingRouter(bookingController, authenticate));
   app.use("/api/coupons", createCouponRouter(couponController, authenticate));
   app.use("/api/admin/coupons", createAdminCouponRouter(couponController, authenticate, requireAdmin));
+  app.use("/api/checkout", createCheckoutRouter(checkoutController, authenticate));
+  app.use("/api/orders", createOrderRouter(checkoutController, authenticate));
 
   app.use(errorHandler);
 

@@ -11,6 +11,10 @@ export class PrismaUserRepository {
     return this.prisma.user.findUnique({ where: { email } });
   }
 
+  async findById(id) {
+    return this.prisma.user.findUnique({ where: { id } });
+  }
+
   async create({ name, email, passwordHash, role }) {
     return this.prisma.user.create({
       data: { name, email, passwordHash, role },
