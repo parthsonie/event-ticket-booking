@@ -86,4 +86,20 @@ describe("TicketCard theme plumbing", () => {
     expect(heading).toHaveClass("font-serif", "italic");
     expect(screen.getByText(/ROW • ORCHESTRA/i)).toBeInTheDocument();
   });
+
+  it("renders sports decorative motif, scoreboard countdown, and stadium SeatMeter", () => {
+    const { container } = render(
+      <TicketCard
+        event={makeEvent("sports", { name: "Super League Night Derby" })}
+        onBook={vi.fn()}
+      />
+    );
+
+    const motif = container.querySelector('[data-motif="sports"]');
+    expect(motif).not.toBeNull();
+    expect(motif).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByText("MATCH DAY PASS")).toBeInTheDocument();
+    expect(container.querySelector('[data-scoreboard="true"]')).not.toBeNull();
+    expect(container.querySelector('[data-meter-variant="stadium"]')).not.toBeNull();
+  });
 });
