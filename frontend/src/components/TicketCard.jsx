@@ -1,5 +1,6 @@
 import { Calendar, MapPin } from "lucide-react";
 import { CategoryBadge } from "./CategoryBadge.jsx";
+import { CategoryArt } from "./CategoryArt.jsx";
 import { SeatMeter } from "./SeatMeter.jsx";
 import { StatusStamp } from "./StatusStamp.jsx";
 import { getCategoryTheme } from "../lib/categoryThemes.js";
@@ -37,15 +38,25 @@ export function TicketCard({ event, onBook }) {
       className={`group relative flex flex-col md:flex-row overflow-hidden rounded-3xl border-2 border-ink-950 dark:border-paper-300/30 bg-paper-50 dark:bg-ink-800 shadow-sticker transition-all duration-200 hover:shadow-sticker-lg motion-reduce:transform-none motion-reduce:transition-none ${stateClass}`}
     >
       {/* Left Ticket Body */}
-      <div className="flex-1 p-5 sm:p-6 flex flex-col justify-between gap-4">
-        <div className="flex items-start justify-between gap-3">
+      <div className="relative flex-1 p-5 sm:p-6 flex flex-col justify-between gap-4 overflow-hidden">
+        <CategoryArt categoryKey={theme.key} />
+
+        <div className="relative z-10 flex items-start justify-between gap-3">
           <CategoryBadge category={event.category} />
           <span className="font-mono text-xs font-bold text-ink-600 dark:text-paper-300 tabular-nums">
             {formatCountdown(event.startsAt)}
           </span>
         </div>
 
-        <div>
+        <div className="relative z-10">
+          {theme.key === "concert" && (
+            <p
+              aria-hidden="true"
+              className="mb-0.5 font-serif italic text-sm text-cobalt-600 dark:text-bubblegum-400"
+            >
+              Front-row · Music &amp; Dance
+            </p>
+          )}
           <h3 className="font-display text-2xl font-extrabold leading-tight tracking-tight text-ink-950 dark:text-paper-50">
             {event.name}
           </h3>
@@ -61,7 +72,7 @@ export function TicketCard({ event, onBook }) {
           </div>
         </div>
 
-        <div className="flex items-center justify-between pt-2">
+        <div className="relative z-10 flex items-center justify-between pt-2">
           <span className="font-mono text-xs font-bold uppercase tracking-widest text-ink-600 dark:text-paper-300">
             CODE {event.eventCode}
           </span>
@@ -70,11 +81,15 @@ export function TicketCard({ event, onBook }) {
         </div>
       </div>
 
-      {/* Perforated Divider */}
+      {/* Perforated Divider with notches */}
       <div
+        data-edge={theme.edge}
         className="relative border-t-2 md:border-t-0 md:border-l-2 border-dashed border-ink-950/60 dark:border-paper-300/40"
         aria-hidden="true"
-      />
+      >
+        <span className="hidden md:block absolute -top-2.5 -left-2.5 h-4 w-4 rounded-full border-2 border-ink-950 dark:border-paper-300/40 bg-paper-50 dark:bg-ink-950" />
+        <span className="hidden md:block absolute -bottom-2.5 -left-2.5 h-4 w-4 rounded-full border-2 border-ink-950 dark:border-paper-300/40 bg-paper-50 dark:bg-ink-950" />
+      </div>
 
       {/* Right Ticket Stub */}
       <div

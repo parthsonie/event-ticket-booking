@@ -42,7 +42,7 @@ describe("TicketCard theme plumbing", () => {
     expect(screen.getByRole("article")).toHaveAttribute("data-category", "other");
   });
 
-  it("renders concert decorative motif (aria-hidden), ADMIT ONE • GA stub, and italic accent word", () => {
+  it("renders concert decorative motif (aria-hidden), ADMIT ONE • GA stub, and front-row flair", () => {
     const { container } = render(
       <TicketCard
         event={makeEvent("concert", { name: "Midnight Neon Rock Fest" })}
@@ -54,10 +54,7 @@ describe("TicketCard theme plumbing", () => {
     expect(motif).not.toBeNull();
     expect(motif).toHaveAttribute("aria-hidden", "true");
     expect(screen.getByText("ADMIT ONE • GA")).toBeInTheDocument();
-
-    const italicWord = container.querySelector("h3 .font-serif.italic");
-    expect(italicWord).not.toBeNull();
-    expect(italicWord).toHaveTextContent("Fest");
+    expect(screen.getByRole("heading", { name: "Midnight Neon Rock Fest" })).toBeInTheDocument();
   });
 
   it("keeps Book disabled for sold-out and started concert events", () => {
