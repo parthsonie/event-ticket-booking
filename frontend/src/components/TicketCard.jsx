@@ -2,13 +2,16 @@ import { Calendar, MapPin } from "lucide-react";
 import { CategoryBadge } from "./CategoryBadge.jsx";
 import { SeatMeter } from "./SeatMeter.jsx";
 import { StatusStamp } from "./StatusStamp.jsx";
+import { getCategoryTheme } from "../lib/categoryThemes.js";
 import { formatCountdown, formatEventDate, formatPaiseToRupees } from "../lib/format.js";
 
 /**
  * Collectible Ticket card (Neon Playbill design: body + perforated stub).
+ * Reads visual tokens from `categoryThemes` and exposes `data-category` + CSS variables.
  * Props: `event` (event object), `onBook` (callback when user clicks Book).
  */
 export function TicketCard({ event, onBook }) {
+  const theme = getCategoryTheme(event.category);
   const hasStarted = new Date(event.startsAt) <= new Date();
   const isSoldOut = event.seatsAvailable <= 0;
   const isDisabled = hasStarted || isSoldOut;
@@ -17,11 +20,21 @@ export function TicketCard({ event, onBook }) {
   if (hasStarted) buttonLabel = "Started";
   else if (isSoldOut) buttonLabel = "Sold out";
 
+  const stateClass = hasStarted
+    ? "grayscale opacity-85"
+    : isSoldOut
+      ? "saturate-50"
+      : theme.hoverClass;
+
   return (
     <article
-      className={`group relative flex flex-col md:flex-row rounded-3xl border-2 border-ink-950 bg-paper-50 dark:bg-ink-800 shadow-sticker transition-all duration-200 hover:-translate-y-1 hover:shadow-sticker-lg ${
-        hasStarted ? "grayscale opacity-85" : ""
-      }`}
+      data-category={theme.key}
+      style={{
+        "--card-accent": theme.accent,
+        "--card-secondary": theme.secondary,
+        "--card-highlight": theme.highlight,
+      }}
+      className={`group relative flex flex-col md:flex-row overflow-hidden rounded-3xl border-2 border-ink-950 dark:border-paper-300/30 bg-paper-50 dark:bg-ink-800 shadow-sticker transition-all duration-200 hover:shadow-sticker-lg motion-reduce:transform-none motion-reduce:transition-none ${stateClass}`}
     >
       {/* Left Ticket Body */}
       <div className="flex-1 p-5 sm:p-6 flex flex-col justify-between gap-4">
@@ -64,8 +77,13 @@ export function TicketCard({ event, onBook }) {
       />
 
       {/* Right Ticket Stub */}
-      <div className="md:w-52 p-5 sm:p-6 bg-paper-100/70 dark:bg-ink-950/40 rounded-b-3xl md:rounded-bl-none md:rounded-r-3xl flex flex-col justify-between gap-4">
-        <div>
+      <div
+        className={`md:w-52 p-5 sm:p-6 ${theme.stubBgClass} rounded-b-3xl md:rounded-bl-none md:rounded-r-3xl flex flex-col justify-between gap-4`}
+      >
+        <div className="space-y-2">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-ink-600 dark:text-paper-300">
+            {theme.stubLabel}
+          </p>
           <span className="inline-block rounded-xl border-2 border-ink-950 bg-sun-400 px-3 py-1 font-mono text-lg font-extrabold text-ink-950 tabular-nums -rotate-1">
             {formatPaiseToRupees(event.ticketPrice)}
           </span>
