@@ -69,4 +69,21 @@ describe("TicketCard theme plumbing", () => {
     );
     expect(screen.getByRole("button", { name: /started/i })).toBeDisabled();
   });
+
+  it("renders theatre decorative motif (aria-hidden), serif italic title, and ROW • ORCHESTRA", () => {
+    const { container } = render(
+      <TicketCard
+        event={makeEvent("theatre", { name: "Hamlet: After Hours" })}
+        onBook={vi.fn()}
+      />
+    );
+
+    const motif = container.querySelector('[data-motif="theatre"]');
+    expect(motif).not.toBeNull();
+    expect(motif).toHaveAttribute("aria-hidden", "true");
+
+    const heading = screen.getByRole("heading", { name: "Hamlet: After Hours" });
+    expect(heading).toHaveClass("font-serif", "italic");
+    expect(screen.getByText(/ROW • ORCHESTRA/i)).toBeInTheDocument();
+  });
 });
