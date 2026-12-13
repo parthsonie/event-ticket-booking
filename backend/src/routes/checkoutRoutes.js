@@ -2,6 +2,16 @@ import { Router } from "express";
 import { z } from "zod";
 import { validateBody } from "../middleware/validate.js";
 
+const PAYMENT_METHODS = [
+  "PHONEPE",
+  "PAYTM",
+  "GOOGLE_PAY",
+  "UPI",
+  "CARD",
+  "NET_BANKING",
+  "CASH",
+];
+
 const checkoutSchema = z.object({
   items: z
     .array(
@@ -21,13 +31,7 @@ const checkoutSchema = z.object({
     .optional(),
   couponCode: z.string().nullable().optional(),
   savePhone: z.boolean().optional(),
-});
-
-const payOrderSchema = z.object({
-  idempotencyKey: z.string().trim().min(1, "idempotencyKey is required"),
-  mode: z.enum(["UPI", "CARD", "NETBANKING", "WALLET"]),
-  maskedDetail: z.string().optional(),
-  simulateOutcome: z.enum(["SUCCEEDED", "FAILED", "PENDING"]).optional(),
+  paymentMethod: z.enum(PAYMENT_METHODS),
 });
 
 export function createCheckoutRouter(checkoutController, authenticate) {
@@ -37,11 +41,9 @@ export function createCheckoutRouter(checkoutController, authenticate) {
   return router;
 }
 
-export function createOrderRouter(checkoutController, paymentController, authenticate) {
+export function createOrderRouter(checkoutController, authenticate) {
   const router = Router();
   router.use(authenticate);
   router.get("/:id", checkoutController.getOrder);
-  router.post("/:id/pay", validateBody(payOrderSchema), paymentController.pay);
-  router.get("/:id/payment-status", paymentController.status);
   return router;
 }

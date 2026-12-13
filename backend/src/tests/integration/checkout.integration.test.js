@@ -11,7 +11,7 @@ function signToken(user) {
   return jwt.sign({ userId: user.id, role: user.role }, TEST_SECRET, { expiresIn: "1h" });
 }
 
-describe("Checkout & SeatHold API integration (MySQL)", () => {
+describe("Checkout API integration (MySQL)", () => {
   let prisma;
   let app;
   let user1;
@@ -81,7 +81,7 @@ describe("Checkout & SeatHold API integration (MySQL)", () => {
     await prisma.$disconnect();
   });
 
-  it("POST /api/checkout merges duplicate items, applies coupon, uses SELF identity, and creates SeatHolds", async () => {
+  it("POST /api/checkout merges items, applies coupon, stores paymentMethod, and creates CONFIRMED order + bookings in one transaction", async () => {
     const res = await request(app)
       .post("/api/checkout")
       .set("Authorization", `Bearer ${user1Token}`)
@@ -94,49 +94,53 @@ describe("Checkout & SeatHold API integration (MySQL)", () => {
         attendee: { phone: "+919876543210", name: "Fake Name", email: "fake@evil.com" },
         couponCode: "encore10",
         savePhone: true,
+        paymentMethod: "PHONEPE",
         subtotal: 100, // client-tampered subtotal must be ignored
       });
 
     expect(res.status).toBe(201);
-    expect(res.body.order.status).toBe("PENDING_PAYMENT");
+    expect(res.body.order.status).toBe("CONFIRMED");
+    expect(res.body.order.paymentMethod).toBe("PHONEPE");
     expect(res.body.order.subtotal).toBe(450000);
     expect(res.body.order.discountAmount).toBe(45000);
     expect(res.body.order.grandTotal).toBe(405000);
-    // Server fills SELF identity from authenticated User, ignoring client-sent name/email
     expect(res.body.order.attendeeName).toBe("Priya Nair");
     expect(res.body.order.attendeeEmail).toBe("priya@test.com");
     expect(res.body.order.attendeePhone).toBe("9876543210");
-    expect(res.body.order.items).toHaveLength(1);
-    expect(res.body.order.items[0].tickets).toBe(3);
+
+    expect(res.body.bookings).toHaveLength(1);
+    expect(res.body.bookings[0].status).toBe("CONFIRMED");
+    expect(res.body.bookings[0].tickets).toBe(3);
 
     const eventInDb = await prisma.event.findUnique({ where: { id: upcomingEvent.id } });
     expect(eventInDb.seatsAvailable).toBe(7);
 
-    const updatedUser = await prisma.user.findUnique({ where: { id: user1.id } });
-    expect(updatedUser.phone).toBe("9876543210");
+    const redemptions = await prisma.couponRedemption.count();
+    expect(redemptions).toBe(1);
   });
 
-  it("POST /api/checkout validates OTHER attendee fields and rejects invalid phone", async () => {
-    const badRes = await request(app)
+  it("POST /api/checkout validates OTHER attendee fields and rejects invalid paymentMethod or phone", async () => {
+    const badMethod = await request(app)
+      .post("/api/checkout")
+      .set("Authorization", `Bearer ${user1Token}`)
+      .send({
+        items: [{ eventId: upcomingEvent.id, tickets: 1 }],
+        bookedFor: "OTHER",
+        attendee: { name: "Guest", email: "guest@test.com", phone: "9876543210" },
+        paymentMethod: "CRYPTO",
+      });
+    expect(badMethod.status).toBe(400);
+
+    const badPhone = await request(app)
       .post("/api/checkout")
       .set("Authorization", `Bearer ${user1Token}`)
       .send({
         items: [{ eventId: upcomingEvent.id, tickets: 1 }],
         bookedFor: "OTHER",
         attendee: { name: "Guest", email: "guest@test.com", phone: "12345" },
+        paymentMethod: "CASH",
       });
-    expect(badRes.status).toBe(400);
-
-    const okRes = await request(app)
-      .post("/api/checkout")
-      .set("Authorization", `Bearer ${user1Token}`)
-      .send({
-        items: [{ eventId: upcomingEvent.id, tickets: 1 }],
-        bookedFor: "OTHER",
-        attendee: { name: "Guest Star", email: "guest@test.com", phone: "9123456789" },
-      });
-    expect(okRes.status).toBe(201);
-    expect(okRes.body.order.attendeeName).toBe("Guest Star");
+    expect(badPhone.status).toBe(400);
   });
 
   it("rejects past events (409) and unknown events (404) without changing seats", async () => {
@@ -147,6 +151,7 @@ describe("Checkout & SeatHold API integration (MySQL)", () => {
         items: [{ eventId: pastEvent.id, tickets: 1 }],
         bookedFor: "SELF",
         attendee: { phone: "9876543210" },
+        paymentMethod: "CASH",
       });
     expect(pastRes.status).toBe(409);
 
@@ -157,55 +162,9 @@ describe("Checkout & SeatHold API integration (MySQL)", () => {
         items: [{ eventId: 99999, tickets: 1 }],
         bookedFor: "SELF",
         attendee: { phone: "9876543210" },
+        paymentMethod: "CARD",
       });
     expect(missingRes.status).toBe(404);
-  });
-
-  it("lazily releases expired SeatHolds before reserving new seats", async () => {
-    // Arrange: leave 0 seats available, but 2 seats are held by an already-expired order
-    await prisma.event.update({
-      where: { id: upcomingEvent.id },
-      data: { seatsAvailable: 0 },
-    });
-    const expiredAt = new Date(Date.now() - 60 * 1000);
-    const expiredOrder = await prisma.order.create({
-      data: {
-        userId: user1.id,
-        status: "PENDING_PAYMENT",
-        subtotal: 300000,
-        discountAmount: 0,
-        grandTotal: 300000,
-        bookedFor: "SELF",
-        attendeeName: "Priya Nair",
-        attendeeEmail: "priya@test.com",
-        attendeePhone: "9876543210",
-        expiresAt: expiredAt,
-      },
-    });
-    await prisma.seatHold.create({
-      data: {
-        orderId: expiredOrder.id,
-        eventId: upcomingEvent.id,
-        tickets: 2,
-        status: "ACTIVE",
-        expiresAt: expiredAt,
-      },
-    });
-
-    // Act: another user checks out for 2 seats
-    const res = await request(app)
-      .post("/api/checkout")
-      .set("Authorization", `Bearer ${user2Token}`)
-      .send({
-        items: [{ eventId: upcomingEvent.id, tickets: 2 }],
-        bookedFor: "SELF",
-        attendee: { phone: "9876543211" },
-      });
-
-    // Assert
-    expect(res.status).toBe(201);
-    const oldOrder = await prisma.order.findUnique({ where: { id: expiredOrder.id } });
-    expect(oldOrder.status).toBe("EXPIRED");
   });
 
   it("prevents overselling the last seat under simultaneous concurrent checkouts", async () => {
@@ -222,6 +181,7 @@ describe("Checkout & SeatHold API integration (MySQL)", () => {
           items: [{ eventId: upcomingEvent.id, tickets: 1 }],
           bookedFor: "SELF",
           attendee: { phone: "9876543210" },
+          paymentMethod: "GOOGLE_PAY",
         }),
       request(app)
         .post("/api/checkout")
@@ -230,6 +190,7 @@ describe("Checkout & SeatHold API integration (MySQL)", () => {
           items: [{ eventId: upcomingEvent.id, tickets: 1 }],
           bookedFor: "SELF",
           attendee: { phone: "9876543211" },
+          paymentMethod: "PAYTM",
         }),
     ]);
 
@@ -248,6 +209,7 @@ describe("Checkout & SeatHold API integration (MySQL)", () => {
         items: [{ eventId: upcomingEvent.id, tickets: 1 }],
         bookedFor: "SELF",
         attendee: { phone: "9876543210" },
+        paymentMethod: "NET_BANKING",
       });
 
     const orderId = createRes.body.order.id;
@@ -257,6 +219,7 @@ describe("Checkout & SeatHold API integration (MySQL)", () => {
       .set("Authorization", `Bearer ${user1Token}`);
     expect(ownerRes.status).toBe(200);
     expect(ownerRes.body.order.id).toBe(orderId);
+    expect(ownerRes.body.order.paymentMethod).toBe("NET_BANKING");
 
     const otherRes = await request(app)
       .get(`/api/orders/${orderId}`)

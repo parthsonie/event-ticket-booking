@@ -15,11 +15,11 @@ export function createCheckoutController(checkoutService) {
   return {
     async checkout(req, res, next) {
       try {
-        const order = await checkoutService.createCheckout({
+        const result = await checkoutService.createCheckout({
           userId: req.user.userId,
           ...req.body,
         });
-        res.status(201).json({ order });
+        res.status(201).json(result);
       } catch (error) {
         next(error);
       }

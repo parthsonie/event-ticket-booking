@@ -5,7 +5,6 @@ import {
   ValidationError,
 } from "../errors/AppError.js";
 
-const HOLD_DURATION_MS = 10 * 60 * 1000; // 10 minutes
 const MAX_TICKETS_PER_EVENT = 10;
 const INDIAN_MOBILE_REGEX = /^[6-9]\d{9}$/;
 
@@ -44,7 +43,8 @@ function mergeCartItems(items) {
 }
 
 /**
- * Handles checkout validation, server-side totals, attendee identity, and seat holds.
+ * Handles checkout validation, server-side totals, attendee identity,
+ * and single-transaction Order + Booking creation.
  */
 export class CheckoutService {
   constructor({ orderRepository, eventRepository, userRepository, couponService }) {
@@ -54,13 +54,18 @@ export class CheckoutService {
     this.couponService = couponService;
   }
 
-  async createCheckout({ userId, items, bookedFor, attendee = {}, couponCode, savePhone = false }) {
+  async createCheckout({
+    userId,
+    items,
+    bookedFor,
+    attendee = {},
+    couponCode,
+    savePhone = false,
+    paymentMethod,
+  }) {
     if (!Array.isArray(items) || items.length === 0) {
       throw new ValidationError("Your cart is empty.");
     }
-
-    // Lazily release any expired seat holds before checking availability.
-    await this.orderRepository.releaseExpiredHolds(new Date());
 
     const mergedItems = mergeCartItems(items);
     const now = new Date();
@@ -115,9 +120,8 @@ export class CheckoutService {
     }
 
     const attendeeDetails = await this.resolveAttendee({ userId, bookedFor, attendee });
-    const expiresAt = new Date(Date.now() + HOLD_DURATION_MS);
 
-    return this.orderRepository.createCheckoutOrderWithHolds({
+    return this.orderRepository.createConfirmedOrderAndBookings({
       userId,
       itemsWithPrices,
       subtotal,
@@ -127,8 +131,8 @@ export class CheckoutService {
       couponCodeSnapshot,
       bookedFor,
       ...attendeeDetails,
-      expiresAt,
       savePhone,
+      paymentMethod,
     });
   }
 
@@ -160,7 +164,6 @@ export class CheckoutService {
   }
 
   async getOrderReceipt({ orderId, userId }) {
-    await this.orderRepository.releaseExpiredHolds(new Date());
     const order = await this.orderRepository.findOrderById(orderId);
     if (!order) {
       throw new NotFoundError("Order not found.", "ORDER_NOT_FOUND");

@@ -17,33 +17,6 @@ enum BookingStatus {
   CANCELLED
 }
 
-enum OrderStatus {
-  PENDING_PAYMENT
-  PAID
-  FAILED
-  EXPIRED
-}
-
-enum SeatHoldStatus {
-  ACTIVE
-  CONSUMED
-  RELEASED
-  EXPIRED
-}
-
-enum PaymentMode {
-  UPI
-  CARD
-  NETBANKING
-  WALLET
-}
-
-enum PaymentStatus {
-  PENDING
-  SUCCEEDED
-  FAILED
-}
-
 enum CouponType {
   PERCENT
   FLAT
@@ -75,7 +48,6 @@ model Event {
   updatedAt      DateTime    @updatedAt
   bookings       Booking[]
   orderItems     OrderItem[]
-  seatHolds      SeatHold[]
 }
 
 model Booking {
@@ -94,10 +66,9 @@ model Booking {
   bookedAt       DateTime      @default(now())
   cancelledAt    DateTime?
 
-  user   User    @relation(fields: [userId], references: [id])
-  event  Event   @relation(fields: [eventId], references: [id])
-  order  Order?  @relation(fields: [orderId], references: [id])
-  refund Refund?
+  user  User   @relation(fields: [userId], references: [id])
+  event Event  @relation(fields: [eventId], references: [id])
+  order Order? @relation(fields: [orderId], references: [id])
 
   @@index([userId])
   @@index([eventId])
@@ -107,7 +78,8 @@ model Booking {
 model Order {
   id                 Int               @id @default(autoincrement())
   userId             Int
-  status             OrderStatus       @default(PENDING_PAYMENT)
+  status             String            @default("CONFIRMED")
+  paymentMethod      String
   subtotal           Int
   discountAmount     Int               @default(0)
   grandTotal         Int
@@ -117,21 +89,15 @@ model Order {
   attendeeName       String
   attendeeEmail      String
   attendeePhone      String
-  expiresAt          DateTime
   createdAt          DateTime          @default(now())
-  updatedAt          DateTime          @updatedAt
 
   user             User              @relation(fields: [userId], references: [id])
   coupon           Coupon?           @relation(fields: [couponId], references: [id])
   items            OrderItem[]
-  seatHolds        SeatHold[]
-  payments         Payment[]
   bookings         Booking[]
-  refunds          Refund[]
   couponRedemption CouponRedemption?
 
   @@index([userId])
-  @@index([expiresAt])
 }
 
 model OrderItem {
@@ -147,52 +113,6 @@ model OrderItem {
 
   @@index([orderId])
   @@index([eventId])
-}
-
-model SeatHold {
-  id        Int            @id @default(autoincrement())
-  orderId   Int
-  eventId   Int
-  tickets   Int
-  status    SeatHoldStatus @default(ACTIVE)
-  expiresAt DateTime
-
-  order Order @relation(fields: [orderId], references: [id])
-  event Event @relation(fields: [eventId], references: [id])
-
-  @@index([orderId])
-  @@index([eventId])
-  @@index([status, expiresAt])
-}
-
-model Payment {
-  id             Int           @id @default(autoincrement())
-  orderId        Int
-  idempotencyKey String        @unique
-  mode           PaymentMode
-  status         PaymentStatus
-  amount         Int
-  maskedDetail   String?
-  failureReason  String?
-  createdAt      DateTime      @default(now())
-
-  order Order @relation(fields: [orderId], references: [id])
-
-  @@index([orderId])
-}
-
-model Refund {
-  id        Int      @id @default(autoincrement())
-  bookingId Int      @unique
-  orderId   Int
-  amount    Int
-  status    String   @default("PROCESSED")
-  createdAt DateTime @default(now())
-
-  booking Booking @relation(fields: [bookingId], references: [id])
-  order   Order   @relation(fields: [orderId], references: [id])
-
-  @@index([orderId])
 }
 
 model Coupon {

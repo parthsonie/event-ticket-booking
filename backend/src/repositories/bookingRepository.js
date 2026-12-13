@@ -104,17 +104,6 @@ export class PrismaBookingRepository {
         include: { event: true },
       });
 
-      if (booking.orderId) {
-        await tx.refund.create({
-          data: {
-            bookingId: booking.id,
-            orderId: booking.orderId,
-            amount: booking.totalPrice,
-            status: "PROCESSED",
-          },
-        });
-      }
-
       return { status: "OK", booking };
     });
   }
